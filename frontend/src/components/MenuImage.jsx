@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react'
 
 const PLACEHOLDER = '/images/menu/placeholder.svg'
-const FALLBACK_CDN = (name) =>
-  `https://picsum.photos/seed/${encodeURIComponent(name || 'menu')}/600/400`
+
+function resolveSrc(url) {
+  if (!url) return PLACEHOLDER
+  if (url.startsWith('/')) return url
+  return url
+}
 
 export default function MenuImage({ src, alt, className }) {
-  const [imgSrc, setImgSrc] = useState(src || PLACEHOLDER)
-  const [stage, setStage] = useState(0)
+  const [imgSrc, setImgSrc] = useState(() => resolveSrc(src))
 
   useEffect(() => {
-    setImgSrc(src || PLACEHOLDER)
-    setStage(0)
+    setImgSrc(resolveSrc(src))
   }, [src])
 
   return (
@@ -20,13 +22,8 @@ export default function MenuImage({ src, alt, className }) {
       alt={alt}
       loading="lazy"
       decoding="async"
-      referrerPolicy="no-referrer"
       onError={() => {
-        if (stage === 0 && src) {
-          setStage(1)
-          setImgSrc(FALLBACK_CDN(alt))
-        } else if (stage <= 1 && imgSrc !== PLACEHOLDER) {
-          setStage(2)
+        if (imgSrc !== PLACEHOLDER) {
           setImgSrc(PLACEHOLDER)
         }
       }}
