@@ -38,7 +38,7 @@ public static class DbInitializer
                 Name = "Classic Chicken Sandwich",
                 Description = "Crispy hand-breaded chicken breast with pickles and mayo on a toasted bun.",
                 Price = 7.99m,
-                ImageUrl = "https://images.unsplash.com/photo-1606755962773-d324e166a853?w=600&q=80",
+                ImageUrl = MenuImageCatalog.ByItemName["Classic Chicken Sandwich"],
                 CategoryId = categories[0].Id,
             },
             new MenuItem
@@ -46,7 +46,7 @@ public static class DbInitializer
                 Name = "Spicy Deluxe Sandwich",
                 Description = "Spicy crispy chicken with pepper jack, lettuce, and spicy sauce.",
                 Price = 8.49m,
-                ImageUrl = "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=600&q=80",
+                ImageUrl = MenuImageCatalog.ByItemName["Spicy Deluxe Sandwich"],
                 CategoryId = categories[0].Id,
             },
             new MenuItem
@@ -54,7 +54,7 @@ public static class DbInitializer
                 Name = "8-Piece Nuggets",
                 Description = "Golden bite-sized chicken nuggets served with your choice of dipping sauce.",
                 Price = 5.99m,
-                ImageUrl = "https://images.unsplash.com/photo-1562967914-608f82629710?w=600&q=80",
+                ImageUrl = MenuImageCatalog.ByItemName["8-Piece Nuggets"],
                 CategoryId = categories[1].Id,
             },
             new MenuItem
@@ -62,7 +62,7 @@ public static class DbInitializer
                 Name = "3-Piece Tenders",
                 Description = "Seasoned chicken tenders with honey mustard on the side.",
                 Price = 6.49m,
-                ImageUrl = "https://images.unsplash.com/photo-1567620832904-9fe5cf7bcfe6?w=600&q=80",
+                ImageUrl = MenuImageCatalog.ByItemName["3-Piece Tenders"],
                 CategoryId = categories[1].Id,
             },
             new MenuItem
@@ -70,7 +70,7 @@ public static class DbInitializer
                 Name = "Waffle Fries",
                 Description = "Crispy seasoned waffle-cut fries.",
                 Price = 3.49m,
-                ImageUrl = "https://images.unsplash.com/photo-1573080496219-b080a1b0733a?w=600&q=80",
+                ImageUrl = MenuImageCatalog.ByItemName["Waffle Fries"],
                 CategoryId = categories[2].Id,
             },
             new MenuItem
@@ -78,7 +78,7 @@ public static class DbInitializer
                 Name = "Coleslaw",
                 Description = "Creamy classic coleslaw.",
                 Price = 2.49m,
-                ImageUrl = "https://images.unsplash.com/photo-1625944525533-473f1a3d54e7?w=600&q=80",
+                ImageUrl = MenuImageCatalog.ByItemName["Coleslaw"],
                 CategoryId = categories[2].Id,
             },
             new MenuItem
@@ -86,7 +86,7 @@ public static class DbInitializer
                 Name = "Lemonade",
                 Description = "Fresh-squeezed style lemonade over ice.",
                 Price = 2.99m,
-                ImageUrl = "https://images.unsplash.com/photo-1523672890901-63a4643a963e?w=600&q=80",
+                ImageUrl = MenuImageCatalog.ByItemName["Lemonade"],
                 CategoryId = categories[3].Id,
             },
             new MenuItem
@@ -94,12 +94,39 @@ public static class DbInitializer
                 Name = "Iced Tea",
                 Description = "Sweet or unsweetened southern-style iced tea.",
                 Price = 2.49m,
-                ImageUrl = "https://images.unsplash.com/photo-1556671253-1996a2e2c1c8?w=600&q=80",
+                ImageUrl = MenuImageCatalog.ByItemName["Iced Tea"],
                 CategoryId = categories[3].Id,
             },
         };
 
         context.MenuItems.AddRange(menuItems);
         await context.SaveChangesAsync();
+    }
+
+    /// <summary>Updates image URLs for existing items (fixes broken Unsplash links).</summary>
+    public static async Task SyncMenuImageUrlsAsync(ApplicationDbContext context)
+    {
+        var items = await context.MenuItems.ToListAsync();
+        var updated = false;
+
+        foreach (var item in items)
+        {
+            if (MenuImageCatalog.ByItemName.TryGetValue(item.Name, out var url)
+                && item.ImageUrl != url)
+            {
+                item.ImageUrl = url;
+                updated = true;
+            }
+            else if (string.IsNullOrWhiteSpace(item.ImageUrl))
+            {
+                item.ImageUrl = MenuImageCatalog.DefaultImage;
+                updated = true;
+            }
+        }
+
+        if (updated)
+        {
+            await context.SaveChangesAsync();
+        }
     }
 }

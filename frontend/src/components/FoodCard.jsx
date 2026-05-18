@@ -1,4 +1,5 @@
 import { useCart } from '../context/CartContext'
+import MenuImage from './MenuImage'
 import './FoodCard.css'
 
 export default function FoodCard({ item }) {
@@ -16,7 +17,7 @@ export default function FoodCard({ item }) {
   return (
     <article className="food-card">
       <div className="food-card-image">
-        <img src={item.imageUrl} alt={item.name} loading="lazy" />
+        <MenuImage src={item.imageUrl} alt={item.name} />
       </div>
       <div className="food-card-body">
         <span className="food-card-category">{item.categoryName}</span>

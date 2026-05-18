@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import MenuImage from '../components/MenuImage'
 import { useCart } from '../context/CartContext'
 import './CartPage.css'
 
@@ -24,7 +25,7 @@ export default function CartPage() {
         <ul className="cart-list">
           {items.map((item) => (
             <li key={item.id} className="cart-item">
-              <img src={item.imageUrl} alt={item.name} />
+              <MenuImage src={item.imageUrl} alt={item.name} />
               <div className="cart-item-info">
                 <h3>{item.name}</h3>
                 <p>${item.price.toFixed(2)} each</p>

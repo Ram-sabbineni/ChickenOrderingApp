@@ -31,6 +31,7 @@ public static class WebApplicationExtensions
             }
 
             await DbInitializer.SeedAsync(db);
+            await DbInitializer.SyncMenuImageUrlsAsync(db);
             logger.LogInformation("Database seed completed.");
         }
         catch (Exception ex)
