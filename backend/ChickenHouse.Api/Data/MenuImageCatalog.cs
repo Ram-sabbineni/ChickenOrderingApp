@@ -1,24 +1,23 @@
 namespace ChickenHouse.Api.Data;
 
-/// <summary>Reliable image URLs for seeded menu items (Unsplash, crop + format).</summary>
+/// <summary>Reliable menu image URLs (Pexels CDN).</summary>
 public static class MenuImageCatalog
 {
-    private static string U(string photoId) =>
-        $"https://images.unsplash.com/photo-{photoId}?auto=format&fit=crop&w=600&h=400&q=80";
+    private static string Pexels(int id) =>
+        $"https://images.pexels.com/photos/{id}/pexels-photo-{id}.jpeg?auto=compress&cs=tinysrgb&w=600&h=400";
 
     public static IReadOnlyDictionary<string, string> ByItemName { get; } =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["Classic Chicken Sandwich"] = U("1606755962773-d324e166a853"),
-            ["Spicy Deluxe Sandwich"] = U("1626082927389-6cd097cdc6ec"),
-            ["8-Piece Nuggets"] = U("1562967914-608f82629710"),
-            ["3-Piece Tenders"] = U("1598103442097-9bb4bf083233"),
-            ["Waffle Fries"] = U("1573080496219-b080a1b0733a"),
-            ["Coleslaw"] = U("1623428187425-9a77c0cc2d12"),
-            ["Lemonade"] = U("1621263764928-df1444c5e859"),
-            ["Iced Tea"] = U("1556671253-1996a2e2c1c8"),
+            ["Classic Chicken Sandwich"] = Pexels(2097090),
+            ["Spicy Deluxe Sandwich"] = Pexels(4498362),
+            ["8-Piece Nuggets"] = Pexels(1624487),
+            ["3-Piece Tenders"] = Pexels(248412),
+            ["Waffle Fries"] = Pexels(1581384),
+            ["Coleslaw"] = Pexels(563953),
+            ["Lemonade"] = Pexels(2313686),
+            ["Iced Tea"] = Pexels(3031393),
         };
 
-    public static string DefaultImage =>
-        U("1626082927389-6cd097cdc6ec");
+    public static string DefaultImage => Pexels(2097090);
 }
