@@ -1,0 +1,38 @@
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.section-header h2 {
+  font-family: var(--font-display);
+  font-size: 2rem;
+}
+
+.link-arrow {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.promo-banner {
+  background: var(--bg-muted);
+  padding: 4rem 0;
+  margin-top: 2rem;
+}
+
+.promo-inner {
+  text-align: center;
+}
+
+.promo-inner h2 {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.promo-inner p {
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+}

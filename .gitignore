@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+**/bin/
+**/obj/
+
+# Build
+dist/
+publish/
+**/ChickenHouse.db
+**/ChickenHouse.db-*
+
+# Environment
+.env.local
+.env.*.local
+**/appsettings.Production.json
+**/appsettings.*.local.json
+
+# SQLite dev fallback
+*.db
+*.db-shm
+*.db-wal
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db

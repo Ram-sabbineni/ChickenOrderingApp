@@ -1,0 +1,24 @@
+# SQL Server for local development (matches appsettings.Development.Docker.json)
+# Start: docker compose up -d
+# Run API: dotnet run --project backend/ChickenHouse.Api --launch-profile DockerSql
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: chickenhouse-sql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "ChickenHouse@Dev123"
+    ports:
+      - "1433:1433"
+    volumes:
+      - chickenhouse-sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q 'SQL Server is now ready' /var/opt/mssql/log/errorlog || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 40s
+
+volumes:
+  chickenhouse-sqldata:
