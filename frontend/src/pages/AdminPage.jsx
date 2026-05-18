@@ -8,13 +8,14 @@ import {
   getMenuItemsAdmin,
   updateMenuItem,
 } from '../api/menuApi'
+import { getOrdersAdmin } from '../api/orderApi'
 import './AdminPage.css'
 
 const emptyForm = {
   name: '',
   description: '',
   price: '',
-  imageUrl: '',
+  imageUrl: '/images/menu/classic-sandwich.jpg',
   categoryId: '',
   isAvailable: true,
 }
@@ -29,6 +30,9 @@ export default function AdminPage() {
   const [form, setForm] = useState(emptyForm)
   const [editingId, setEditingId] = useState(null)
   const [message, setMessage] = useState('')
+  const [tab, setTab] = useState('menu')
+  const [orders, setOrders] = useState([])
+  const [ordersLoading, setOrdersLoading] = useState(false)
 
   const loadAdminData = async () => {
     const [itemsRes, catsRes] = await Promise.all([
@@ -42,6 +46,16 @@ export default function AdminPage() {
     }
   }
 
+  const loadOrders = async () => {
+    setOrdersLoading(true)
+    try {
+      const { data } = await getOrdersAdmin()
+      setOrders(data)
+    } finally {
+      setOrdersLoading(false)
+    }
+  }
+
   useEffect(() => {
     if (token) {
       loadAdminData().catch(() => {
@@ -50,6 +64,12 @@ export default function AdminPage() {
       })
     }
   }, [token])
+
+  useEffect(() => {
+    if (token && tab === 'orders') {
+      loadOrders().catch(() => setOrders([]))
+    }
+  }, [token, tab])
 
   const handleLogin = async (e) => {
     e.preventDefault()
@@ -171,14 +191,74 @@ export default function AdminPage() {
   return (
     <section className="section container admin-dashboard">
       <div className="admin-header">
-        <h1 className="page-title">Menu Management</h1>
+        <h1 className="page-title">Admin Dashboard</h1>
         <button type="button" className="btn btn-outline" onClick={handleLogout}>
           Logout
         </button>
       </div>
 
+      <div className="admin-tabs">
+        <button type="button" className={tab === 'menu' ? 'active' : ''} onClick={() => setTab('menu')}>
+          Menu
+        </button>
+        <button type="button" className={tab === 'orders' ? 'active' : ''} onClick={() => setTab('orders')}>
+          Orders
+        </button>
+      </div>
+
       {message && <p className="success-text">{message}</p>}
 
+      {tab === 'orders' && (
+        <div className="admin-orders">
+          <div className="admin-orders-header">
+            <h2>Recent Orders</h2>
+            <button type="button" className="btn btn-outline btn-sm" onClick={loadOrders}>
+              Refresh
+            </button>
+          </div>
+          {ordersLoading ? (
+            <p className="loading-text">Loading orders...</p>
+          ) : orders.length === 0 ? (
+            <p className="loading-text">No orders yet.</p>
+          ) : (
+            <div className="admin-table-wrap">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {orders.map((order) => (
+                    <tr key={order.id}>
+                      <td>{order.id}</td>
+                      <td>
+                        <strong>{order.customerName}</strong>
+                        <br />
+                        <small>{order.customerEmail}</small>
+                      </td>
+                      <td>{order.customerPhone}</td>
+                      <td>${order.totalAmount.toFixed(2)}</td>
+                      <td>
+                        <span className="status-badge">{order.status}</span>
+                      </td>
+                      <td>{new Date(order.createdAt).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'menu' && (
+      <>
       <form className="admin-form" onSubmit={handleSubmit}>
         <h2>{editingId ? 'Edit Item' : 'Add New Item'}</h2>
         <div className="admin-form-grid">
@@ -209,8 +289,14 @@ export default function AdminPage() {
             />
           </label>
           <label className="full-width">
-            Image URL
-            <input name="imageUrl" value={form.imageUrl} onChange={handleFormChange} required />
+            Image path
+            <input
+              name="imageUrl"
+              value={form.imageUrl}
+              onChange={handleFormChange}
+              placeholder="/images/menu/classic-sandwich.jpg"
+              required
+            />
           </label>
           <label>
             Category
@@ -275,6 +361,8 @@ export default function AdminPage() {
           </tbody>
         </table>
       </div>
+      </>
+      )}
     </section>
   )
 }
